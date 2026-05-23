@@ -1,0 +1,7 @@
+<launch>
+    <!-- 定义 .pcd 文件路径为绝对路径 -->
+    <arg name="map" default="/home/nvidia/map/downsampled_full_map.pcd" />
+    <!-- 启动 pcd_to_pointcloud 节点，传递参数 -->
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publishe" output="screen"
+          args="$(arg map) 5 _frame_id:=map cloud_pcd:=/map" />
+</launch>

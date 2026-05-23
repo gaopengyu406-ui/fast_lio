@@ -1,0 +1,36 @@
+<launch>
+    <!-- Launch file for Livox MID360 LiDAR -->
+
+    <arg name="rviz" default="true" />
+
+    <rosparam command="load" file="$(find fast_lio)/config/mid360.yaml" />
+
+    <param name="feature_extract_enable" type="bool" value="0"/>
+    <param name="point_filter_num" type="int" value="3"/>
+    <param name="max_iteration" type="int" value="3" />
+    <param name="filter_size_surf" type="double" value="0.5" />
+    <param name="filter_size_map" type="double" value="0.5" />
+    <param name="cube_side_length" type="double" value="1000" />
+    <param name="runtime_pos_log_enable" type="bool" value="0" />
+
+    <!-- laserMapping 节点 -->
+    <node pkg="fast_lio" type="fastlio_mapping" name="laserMapping" output="screen">
+        <env name="LD_LIBRARY_PATH"
+             value="$(eval ':'.join([p for p in env('LD_LIBRARY_PATH').split(':') if p and p != '/opt/MVS/lib/aarch64']))"/>
+    </node>
+
+    <!-- fast_lio_localization 节点 -->
+    <node name="fast_lio_localization" pkg="fast_lio" type="fast_lio_localization" required="true" output="screen">
+    </node>
+
+    <!-- 定义 .pcd 文件路径为绝对路径 -->
+    <arg name="map" default="/home/nvidia/work_ws/src/FAST_LIO/scans.pcd" />
+
+    <!-- pcd_to_pointcloud 节点 -->
+    <node pkg="pcl_ros" type="pcd_to_pointcloud" name="map_publishe" output="screen"
+          args="$(arg map) 5 _frame_id:=map cloud_pcd:=/map">
+        <env name="LD_LIBRARY_PATH"
+             value="$(eval ':'.join([p for p in env('LD_LIBRARY_PATH').split(':') if p and p != '/opt/MVS/lib/aarch64']))"/>
+    </node>          
+
+</launch>
